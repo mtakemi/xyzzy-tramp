@@ -3,6 +3,7 @@
 ; 公開するときは、"version" と "time" (universal-time) を上げる。time が増えると更新と判定される。
 ; "file"、"src"、"sha256" は CI が加えるので、書かない。手順は DEVELOPMENT.md。
 ; ファイルを増やしたら "install-files" と、コンパイルするものは ni-install.l にも加える。
+; "install-files" の tramp/ は zip の中のフォルダで、リポジトリでは直下のファイルを指す。
 ; インストール先の xyzzy-extensions は、前の版から更新できるように変えない。
 ("name" . "mtakemi/xyzzy-tramp")
 ("author" . "mtakemi")
@@ -20,15 +21,15 @@
 https://github.com/mtakemi/xyzzy
 .xyzzy に (ni-autoload) を書いて、xyzzy を起動し直してください。")
   ("install-files"
-   ("ni-autoload.l" . "site-lisp/ni-autoload/xyzzy-extensions/tramp.l")
-   ("ni-install.l" . "site-lisp/tramp/")
-   ("tramp-init.l" . "site-lisp/tramp/")
-   ("tramp.l" . "site-lisp/tramp/")
-   ("tramp-filer.l" . "site-lisp/tramp/")
-   ("tramp-grep.l" . "site-lisp/tramp/")
-   ("tramp-shell.l" . "site-lisp/tramp/")
-   ("tramp-terminal.l" . "site-lisp/tramp/")
+   ("tramp/ni-autoload.l" . "site-lisp/ni-autoload/xyzzy-extensions/tramp.l")
+   ("tramp/ni-install.l" . "site-lisp/tramp/")
+   ("tramp/tramp-init.l" . "site-lisp/tramp/")
+   ("tramp/tramp.l" . "site-lisp/tramp/")
+   ("tramp/tramp-filer.l" . "site-lisp/tramp/")
+   ("tramp/tramp-grep.l" . "site-lisp/tramp/")
+   ("tramp/tramp-shell.l" . "site-lisp/tramp/")
+   ("tramp/tramp-terminal.l" . "site-lisp/tramp/")
    ("LICENSE" . "site-lisp/tramp/")
-   ("README.md" . "site-lisp/tramp/")
-   ("REFERENCE.md" . "site-lisp/tramp/"))
+   ("tramp/README.md" . "site-lisp/tramp/")
+   ("tramp/REFERENCE.md" . "site-lisp/tramp/"))
   ("load-after-install" . "site-lisp/tramp/ni-install.l")))
