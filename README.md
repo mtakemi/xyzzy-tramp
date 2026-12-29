@@ -216,47 +216,10 @@ ssh -v -o BatchMode=yes ホスト exit 2>&1 | Select-String "Offering|accepts ke
 - 名前に「ゔ」(ひらがな) を含むリモートのファイルを開くこと
 - `/docker:` で、ポートや `|sudo:` を指定すること (ユーザーは `/docker:ユーザー@コンテナ:/パス` で指定できます)
 
-## テスト
-
-`XYZZY` に xyzzy のリポジトリ（ビルド済み）の場所を設定して、`run-tests.bat` を実行します。引数でテストのファイルを指定することもできます。ssh などは実行せず、サーバーの応答を差し替えて確かめます。
-
-```bat
-set XYZZY=C:\src\xyzzy
-run-tests.bat
-run-tests.bat tests\tramp-grep-tests.l
-```
-
-## 公開するとき
-
-`v1.0.1` のように、版と同じ番号のタグを push すると、GitHub Actions（`.github/workflows/release.yml`）が、配布する zip と `packages.l` を作り、Release の下書きに付けます。Release に付く `packages.l` は、このリポジトリのものに zip の URL と SHA-256 を加えたものです。
-
-1. `packages.l` の `version`、`time`、`changes` を書き換えて push します。`time` は `(get-universal-time)` の値で、これが増えると「更新あり」と判定されます。
-2. タグを付けて push します。
-
-   ```
-   git tag -a v1.0.1 -m "v1.0.1"
-   git push origin v1.0.1
-   ```
-
-3. できた下書きの内容を確かめて、GitHub の画面で公開します。
-4. [xyzzy-extensions](https://github.com/mtakemi/xyzzy-extensions) の一覧に、公開した版を載せます。利用者の NetInstaller に届くのは、この一覧を公開したときです。
-
-- 内容を変えたのに版を上げ忘れると、CI が失敗します（公開中の Release と比べます）。
-- ファイルを増やしたときは、`packages.l` の `install-files` に加えます。コンパイルするものは、`ni-install.l` にも加えます。
-- 公開した Release のファイルは差し替えないでください。直すときは、版を上げて新しい Release を作ります。
-
-zip を作るところだけを手元で試すこともできます。`dist` にできます。
-
-```
-docker run --rm -v "${PWD}:/w" -w /w python:3-slim python .github/make-release.py --tag v1.0.1 --repo mtakemi/xyzzy-tramp
-```
-
-zip と `packages.l` には、このリポジトリの CI で作ったことの証明（artifact attestation）を付けます。[GitHub CLI](https://cli.github.com/) で確かめられます。NetInstaller が確かめるのは SHA-256 だけです。
-
-```
-gh attestation verify tramp-1.0.1.zip --repo mtakemi/xyzzy-tramp
-```
-
 ## ライセンス
 
 GPL-3.0-or-later です。全文は [LICENSE](LICENSE) にあります。
+
+## 開発
+
+テストと公開の手順は、[DEVELOPMENT.md](https://github.com/mtakemi/xyzzy-tramp/blob/main/DEVELOPMENT.md) にあります。
