@@ -14,14 +14,14 @@ run-tests.bat tests\tramp-grep-tests.l
 
 ## 公開するとき
 
-`v1.0.1` のように、版と同じ番号のタグを push すると、GitHub Actions（`.github/workflows/release.yml`）が、配布する zip と `packages.l` を作り、Release の下書きに付けます。Release に付く `packages.l` は、このリポジトリのものに zip の URL と SHA-256 を加えたものです。
+`v1.0.0` のように、版と同じ番号のタグを push すると、GitHub Actions（`.github/workflows/release.yml`）が、配布する zip と `packages.l` を作り、Release の下書きに付けます。Release に付く `packages.l` は、このリポジトリのものに zip の URL と SHA-256 を加えたものです。
 
 1. `packages.l` の `version`、`time`、`changes` を書き換えて push します。`time` は `(get-universal-time)` の値で、これが増えると「更新あり」と判定されます。
 2. タグを付けて push します。
 
    ```
-   git tag -a v1.0.1 -m "v1.0.1"
-   git push origin v1.0.1
+   git tag -a v1.0.0 -m "v1.0.0"
+   git push origin v1.0.0
    ```
 
 3. できた下書きの内容を確かめて、GitHub の画面で公開します。
@@ -34,11 +34,11 @@ run-tests.bat tests\tramp-grep-tests.l
 zip を作るところだけを手元で試すこともできます。`dist` にできます。
 
 ```
-docker run --rm -v "${PWD}:/w" -w /w python:3-slim python .github/make-release.py --tag v1.0.1 --repo mtakemi/xyzzy-tramp
+docker run --rm -v "${PWD}:/w" -w /w python:3-slim python .github/make-release.py --tag v1.0.0 --repo mtakemi/xyzzy-tramp
 ```
 
 zip と `packages.l` には、このリポジトリの CI で作ったことの証明（artifact attestation）を付けます。[GitHub CLI](https://cli.github.com/) で確かめられます。NetInstaller が確かめるのは SHA-256 だけです。
 
 ```
-gh attestation verify tramp-1.0.1.zip --repo mtakemi/xyzzy-tramp
+gh attestation verify tramp-1.0.0.zip --repo mtakemi/xyzzy-tramp
 ```

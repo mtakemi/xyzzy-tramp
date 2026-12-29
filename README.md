@@ -14,9 +14,9 @@ xyzzy では、ssh でつながるコンピュータや Docker のコンテナ�
 
 ## 入れ方
 
-NetInstaller で入れる方法は、[xyzzy-extensions の README](https://github.com/mtakemi/xyzzy-extensions#readme) にあります。
+NetInstaller で入れる方法は、[1 つ上の README](https://github.com/mtakemi/xyzzy-extensions#readme) にあります。
 
-手作業で入れるときは、xyzzy の[派生版](https://github.com/mtakemi/xyzzy)（0.2.2.300 以降）が必要です。このリポジトリのファイルを `site-lisp` の `tramp` フォルダにコピーし、`.xyzzy` に次の行を書きます。
+手作業で入れるときは、xyzzy の[派生版](https://github.com/mtakemi/xyzzy)（0.2.2.300 以降）が必要です。この `tramp` フォルダを `site-lisp` にコピーし、`.xyzzy` に次の行を書きます。
 
 ```lisp
 (load-library "tramp/tramp-init")
@@ -218,8 +218,4 @@ ssh -v -o BatchMode=yes ホスト exit 2>&1 | Select-String "Offering|accepts ke
 
 ## ライセンス
 
-GPL-3.0-or-later です。全文は [LICENSE](LICENSE) にあります。
-
-## 開発
-
-テストと公開の手順は、[DEVELOPMENT.md](https://github.com/mtakemi/xyzzy-tramp/blob/main/DEVELOPMENT.md) にあります。
+GPL-3.0-or-later です。全文は `LICENSE` にあります。
