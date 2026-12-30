@@ -1,5 +1,7 @@
 # リモートのファイルを編集する
 
+> **xyzzy の派生版 [mtakemi/xyzzy](https://github.com/mtakemi/xyzzy)（0.2.2.300 以降）が必要です。** オリジナルの 0.2.2.235 では動きません。派生版は[こちらからダウンロード](https://github.com/mtakemi/xyzzy/releases)できます。
+
 xyzzy では、ssh でつながるコンピュータや Docker のコンテナの中のファイルを、ローカルのファイルと同じように開いて保存できます。Emacs の TRAMP とほぼ同じ書き方です。
 
 - [入れ方](#入れ方)
@@ -16,7 +18,7 @@ xyzzy では、ssh でつながるコンピュータや Docker のコンテナ�
 
 NetInstaller で入れる方法は、[xyzzy-extensions の README](https://github.com/mtakemi/xyzzy-extensions#readme) にあります。
 
-手作業で入れるときは、xyzzy の[派生版](https://github.com/mtakemi/xyzzy)（0.2.2.300 以降）が必要です。このリポジトリのファイルを `site-lisp` の `tramp` フォルダにコピーし、`.xyzzy` に次の行を書きます。
+手作業で入れるときは、このリポジトリのファイルを `site-lisp` の `tramp` フォルダにコピーし、`.xyzzy` に次の行を書きます。
 
 ```lisp
 (load-library "tramp/tramp-init")
