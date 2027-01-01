@@ -106,6 +106,21 @@ NetInstaller で入れる方法は、[xyzzy-extensions の README](https://githu
 - `M-x shell` では、`C-c C-c` で実行中のコマンドを止められます。
 - `C-u M-x shell` や `C-u M-x open-terminal` とすると、必ずローカルで開きます。
 
+### シェルの幅を変える
+
+`M-x shell` のバッファは、80 桁で折り返して表示します。`ps` や `ls` など、画面の幅に合わせるコマンドの出力も 80 桁になります。
+
+ウィンドウの幅に合わせるには、`.xyzzy` に次のように書きます。`t` を `nil` にすると、折り返さずに表示します。ローカルのシェルの折り返しにも効きます。
+
+```lisp
+(add-hook '*shell-mode-hook*
+	  #'(lambda () (set-buffer-fold-width t)))
+```
+
+接続先のコマンドが使う幅は、シェルを開いたときに決まります。あとでウィンドウの大きさを変えたときは、シェルで `stty rows 24 cols 200` のように指定します (`cols` が桁数です。行数が 0 のままだと、`ps` は桁数も無視して 80 桁で出力します)。
+
+開いているバッファの折り返しだけを変えるには、`M-x set-buffer-fold-type-window` (ウィンドウの幅で折り返す) か `M-x set-buffer-fold-type-none` (折り返さない) を実行します。
+
 ## パスワードの入力を減らす
 
 ### xyzzy が覚える

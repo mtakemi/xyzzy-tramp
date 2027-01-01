@@ -1592,6 +1592,63 @@ FILES と RESULT はファイラーの戻り値。"
   => "stty -echo -onlcr; exec sudo -S -H -p 'XYZZY-TRAMP-SUDO-PASSWORD:' -u 'www' -- sh -c 'cd; echo XYZZY-TRAMP-SUDO-OK; exec \"$s\"'"
   => "plink -ssh -t h \"echo XYZZY-TRAMP-START; stty -echo -onlcr; exec sh -c 'exec \\\"$s\\\"'\"")
 
+(defun tramp-tests--open-shell (fold &optional old-text)
+  "折り返しを FOLD にするフックを付けて、tramp-shell でシェルを開く。シェルに送った文字列、
+ウィンドウの幅、プロンプトが出たあとのバッファの内容のリストを返す。"
+  (let* ((vec (tramp-dissect-file-name "/ssh:h:/"))
+	 (name (ed::tramp-shell-buffer-name vec))
+	 (ed::*tramp-shells* (make-hash-table :test #'eq))
+	 (ed::*shell-mode-hook* (and (not (eq fold :default))
+				     (list #'(lambda () (set-buffer-fold-width fold)))))
+	 (buffer (create-new-buffer " *tramp-tests-shell*"))
+	 (selected (selected-buffer))
+	 (marker nil)
+	 (sent nil))
+    (declare (special ed::*shell-mode-hook*))
+    (when old-text
+      (save-excursion
+	(set-buffer (create-new-buffer name))
+	(insert old-text)))
+    (save-excursion
+      (set-buffer buffer)
+      (setq marker (make-marker))
+      (set-marker marker))
+    (unwind-protect
+	(with-fake-functions
+	    ((ed::tramp-open-connection (vec &optional shell)
+	       (ed::make-tramp-connection :buffer buffer))
+	     (buffer-process (&optional b) (and (eq (or b (selected-buffer)) buffer) :process))
+	     (process-status (process) :run)
+	     (process-marker (process) marker)
+	     (process-send-string (process string) (push string sent))
+	     (ed::tramp-shell-start-watching () nil))
+	  (ed::tramp-shell vec)
+	  (let ((columns (window-columns)))
+	    (goto-char (marker-point marker))
+	    (insert "$ ")
+	    (list (reverse sent) columns (buffer-substring (point-min) (point-max)))))
+      (set-buffer selected)
+      (delete-buffer buffer)
+      (let ((old (find-buffer name)))
+	(when old
+	  (delete-buffer old))))))
+
+(deftest tramp-shell-sends-columns ()
+  "端末の幅として、折り返す桁数か、ウィンドウの幅を、1 回だけ送る"
+  (append
+   (mapcar #'(lambda (fold) (first (tramp-tests--open-shell fold)))
+	   '(:default 120))
+   (mapcar #'(lambda (fold)
+	       (let ((result (tramp-tests--open-shell fold)))
+		 (equal (first result) (list (format nil "~D~%" (second result))))))
+	   '(t nil)))
+  => (("80\n") ("120\n") t t))
+
+(deftest tramp-shell-reopen-keeps-order ()
+  "開き直したシェルの出力は、前の内容のあとに入る"
+  (third (tramp-tests--open-shell :default "old"))
+  => "old\n$ ")
+
 (deftest tramp-shell-of-remote-buffer ()
   "リモートのファイルのバッファでは、そのディレクトリでリモートのシェルを開く"
   (let ((*tramp-tests-remote* '(("/etc/a" "abc" "1") ("b" "abc" "1")))

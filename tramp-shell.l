@@ -15,6 +15,9 @@
 ;;;   割り当てる。入力した行はバッファにあるので、端末のエコーは止める。
 ;;;   カーソルを動かす出力は扱えないので TERM=dumb にし、シェルの行編集を切る。
 ;;;   行編集を切れないシェル (fish など) では、代わりに sh を起動する。
+;;; - 端末の幅は、バッファを表示する幅に合わせる。*shell-mode-hook* で折り返しを
+;;;   変えられるように、shell-mode のあとで送る。あとでウィンドウの大きさを変えても、
+;;;   端末の幅は変わらない。
 ;;; - コンテナ (/docker:) では docker exec -it を使う。docker は標準入力が端末でないと
 ;;;   端末を割り当てないので、疑似コンソールを標準入力にして起動する (make-process の
 ;;;   :pseudo-console :input)。docker を終わらせてもコンテナの中のシェルは残るので、
@@ -56,6 +59,20 @@
        (let ((process (buffer-process buffer)))
 	 (and process (eq (process-status process) :run)))))
 
+(defun tramp-shell-columns ()
+  "選んでいるバッファを表示する桁数を返す。決まった桁数で折り返すならその桁数、
+そうでなければウィンドウの幅。"
+  (let ((fold (buffer-fold-width)))
+    (if (integerp fold)
+	fold
+      (window-columns))))
+
+(defun tramp-shell-send-columns (buffer)
+  "*tramp-shell-script* が待っている端末の幅を送る。送るまでシェルは始まらない。"
+  (when (tramp-shell-running-p buffer)
+    (process-send-string (buffer-process buffer)
+			 (format nil "~D~%" (tramp-shell-columns)))))
+
 (defun tramp-shell (vec)
   "VEC のホストのシェルのバッファを選ぶ。動いていなければ、VEC のディレクトリで
 起動する。"
@@ -80,6 +97,8 @@
 			(buffer-substring (point-min) (point-max)))))
 	    (goto-char (point-min))
 	    (insert text)
+	    ;; 先頭にあるマーカーは挿入しても動かないので、出力が前の内容の前に入る
+	    (set-marker (process-marker (buffer-process buffer)) (point-max))
 	    (set-buffer-modified-p nil old)
 	    (delete-buffer old)))
 	(rename-buffer name buffer)
@@ -88,7 +107,9 @@
 	;; ままにする (確かめに行くと、権限がないときにパスワードを聞かれることがある)
 	(unless (tramp-wsl-p vec)
 	  (set-default-directory (user-homedir-pathname) buffer))
-	(shell-mode)
+	(unwind-protect
+	    (shell-mode)
+	  (tramp-shell-send-columns buffer))
 	(goto-char (point-max))
 	(tramp-shell-start-watching)))
     t))

@@ -399,9 +399,13 @@ plink なら先頭に plink: を付ける。作業用コピーのディレクト
 (defvar *tramp-sudo-ok* "XYZZY-TRAMP-SUDO-OK")
 
 ;; リモートの対話用のシェル (tramp-shell) を起動するスクリプト。標準入力から読んだ
-;; ディレクトリに移ってから、行編集を切ってログインシェルを起動する
+;; ディレクトリに移ってから、行編集を切ってログインシェルを起動する。印を出したあとに
+;; 端末の幅 (桁数) の行も読む (tramp-shell-send-columns が送る)。ps や ls などは、
+;; この幅に合わせて出力する。ssh では行数が 0 になっていて、そのままでは ps が幅も
+;; 無視して 80 桁にするので、行数も決める
 (defvar *tramp-shell-script*
   (concat "IFS= read -r d; echo XYZZY-TRAMP-READY:0; cd -- \"$d\"; "
+	  "IFS= read -r c; stty rows 24 cols \"$c\" 2>/dev/null; "
 	  "TERM=dumb PAGER=cat; export TERM PAGER; s=${SHELL:-sh}; case ${s##*/} in "
 	  "bash) exec \"$s\" --noediting $XYZZY_TRAMP_LOGIN -i;; "
 	  "zsh) exec \"$s\" +Z -o nopromptsp $XYZZY_TRAMP_LOGIN -i;; "
