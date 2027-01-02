@@ -12,7 +12,7 @@
 ("packages"
  (("name" . "tramp")
   ("version" . "1.0.2")
-  ("time" . 4007876229)
+  ("time" . 4007877884)
   ("description" . "ssh、plink、Docker でつながる場所のファイルを、ローカルと同じように編集する")
   ("category" "File Systems" "Network")
   ("depends")
