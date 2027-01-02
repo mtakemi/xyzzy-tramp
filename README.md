@@ -104,6 +104,7 @@ NetInstaller で入れる方法は、[xyzzy-extensions の README](https://githu
 | xyzzy を終了すると | 終了する | 残る |
 
 - `M-x shell` では、`C-c C-c` で実行中のコマンドを止められます。
+- `M-x shell` では、プロンプトや `ls --color=always` などの色、太字、下線を表示します。色は xyzzy の 16 色から近いものを選びます。色を付けたくないときは、`.xyzzy` に `(setq *tramp-shell-use-colors* nil)` と書きます。
 - `C-u M-x shell` や `C-u M-x open-terminal` とすると、必ずローカルで開きます。
 
 ### シェルの幅を変える
