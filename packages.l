@@ -11,12 +11,12 @@
 ("description" . "xyzzy 0.2.2.300 以降 (派生版) の拡張 tramp")
 ("packages"
  (("name" . "tramp")
-  ("version" . "1.0.1")
-  ("time" . 4007786648)
+  ("version" . "1.0.2")
+  ("time" . 4007876229)
   ("description" . "ssh、plink、Docker でつながる場所のファイルを、ローカルと同じように編集する")
   ("category" "File Systems" "Network")
   ("depends")
-  ("changes" . "M-x shell で、ps などの出力が 80 桁で切れないように、バッファを表示する幅を接続先の端末に伝える (ウィンドウの幅にする設定は README の「シェルの幅を変える」)。シェルを開き直したとき、新しい出力が前の内容より前に入ることがあるのを直した。")
+  ("changes" . "M-x shell で、プロンプトなどの色、太字、下線を表示する。^[[32m のような制御文字は表示しない (色を付けない設定は README の「シェルと端末を使う」)。")
   ("notice" . "xyzzy 0.2.2.300 以降 (派生版) が必要です。
 https://github.com/mtakemi/xyzzy
 .xyzzy に (ni-autoload) を書いて、xyzzy を起動し直してください。")
