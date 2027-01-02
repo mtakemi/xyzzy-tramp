@@ -234,10 +234,14 @@ ssh -v -o BatchMode=yes ホスト exit 2>&1 | Select-String "Offering|accepts ke
 - 名前に「ゔ」(ひらがな) を含むリモートのファイルを開くこと
 - `/docker:` で、ポートや `|sudo:` を指定すること (ユーザーは `/docker:ユーザー@コンテナ:/パス` で指定できます)
 
+## 変更履歴
+
+[CHANGELOG.md](https://github.com/mtakemi/xyzzy-tramp/blob/main/CHANGELOG.md) にあります。
+
 ## ライセンス
 
 GPL-3.0-or-later です。全文は [LICENSE](LICENSE) にあります。
 
 ## 開発
 
-テストと公開の手順は、[DEVELOPMENT.md](https://github.com/mtakemi/xyzzy-tramp/blob/main/DEVELOPMENT.md) にあります。
+開発の流れ、テスト、公開の手順は、[DEVELOPMENT.md](https://github.com/mtakemi/xyzzy-tramp/blob/main/DEVELOPMENT.md) にあります。
