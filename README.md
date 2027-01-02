@@ -104,6 +104,7 @@ NetInstaller で入れる方法は、[xyzzy-extensions の README](https://githu
 | xyzzy を終了すると | 終了する | 残る |
 
 - `M-x shell` では、`C-c C-c` で実行中のコマンドを止められます。
+- `M-x shell` では、プロンプトや `ls --color=always` などの色、太字、下線を表示します。色は xyzzy の 16 色から近いものを選びます。色を付けたくないときは、`.xyzzy` に `(setq *tramp-shell-use-colors* nil)` と書きます。
 - `C-u M-x shell` や `C-u M-x open-terminal` とすると、必ずローカルで開きます。
 
 ### シェルの幅を変える
@@ -233,10 +234,14 @@ ssh -v -o BatchMode=yes ホスト exit 2>&1 | Select-String "Offering|accepts ke
 - 名前に「ゔ」(ひらがな) を含むリモートのファイルを開くこと
 - `/docker:` で、ポートや `|sudo:` を指定すること (ユーザーは `/docker:ユーザー@コンテナ:/パス` で指定できます)
 
+## 変更履歴
+
+[CHANGELOG.md](https://github.com/mtakemi/xyzzy-tramp/blob/main/CHANGELOG.md) にあります。
+
 ## ライセンス
 
 GPL-3.0-or-later です。全文は [LICENSE](LICENSE) にあります。
 
 ## 開発
 
-テストと公開の手順は、[DEVELOPMENT.md](https://github.com/mtakemi/xyzzy-tramp/blob/main/DEVELOPMENT.md) にあります。
+開発の流れ、テスト、公開の手順は、[DEVELOPMENT.md](https://github.com/mtakemi/xyzzy-tramp/blob/main/DEVELOPMENT.md) にあります。

@@ -30,7 +30,8 @@
 	  *tramp-default-fileio-encoding*
 	  *tramp-use-pseudo-console* *tramp-connection-timeout*
 	  *tramp-filer-chunk-size* *tramp-filer-stop-on-error*
-	  *tramp-grep-confirm-size*))
+	  *tramp-grep-confirm-size*
+	  *tramp-shell-use-colors*))
 (autoload 'tramp-cleanup-connections "tramp" t)
 (autoload 'tramp-list-connections "tramp" t)
 (autoload 'tramp-clear-password-cache "tramp" t)

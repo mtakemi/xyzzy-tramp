@@ -1608,7 +1608,8 @@ FILES と RESULT はファイラーの戻り値。"
     (when old-text
       (save-excursion
 	(set-buffer (create-new-buffer name))
-	(insert old-text)))
+	(insert old-text)
+	(set-text-attribute 0 (point) 'tramp-shell :foreground 9)))
     (save-excursion
       (set-buffer buffer)
       (setq marker (make-marker))
@@ -1620,13 +1621,15 @@ FILES と RESULT はファイラーの戻り値。"
 	     (buffer-process (&optional b) (and (eq (or b (selected-buffer)) buffer) :process))
 	     (process-status (process) :run)
 	     (process-marker (process) marker)
+	     (set-process-filter (process filter) t)
 	     (process-send-string (process string) (push string sent))
 	     (ed::tramp-shell-start-watching () nil))
 	  (ed::tramp-shell vec)
 	  (let ((columns (window-columns)))
 	    (goto-char (marker-point marker))
 	    (insert "$ ")
-	    (list (reverse sent) columns (buffer-substring (point-min) (point-max)))))
+	    (list (reverse sent) columns (buffer-substring (point-min) (point-max))
+		  (mapcar #'cddr (mapcar #'cdr (list-text-attributes))))))
       (set-buffer selected)
       (delete-buffer buffer)
       (let ((old (find-buffer name)))
@@ -1645,9 +1648,130 @@ FILES と RESULT はファイラーの戻り値。"
   => (("80\n") ("120\n") t t))
 
 (deftest tramp-shell-reopen-keeps-order ()
-  "開き直したシェルの出力は、前の内容のあとに入る"
-  (third (tramp-tests--open-shell :default "old"))
-  => "old\n$ ")
+  "開き直したシェルの出力は、前の内容のあとに入る。前の内容の色も残る"
+  (cddr (tramp-tests--open-shell :default "old"))
+  => ("old\n$ " ((:foreground 9))))
+
+(defun tramp-tests--shell-output (chunks &key (background #xffffff) (before "") (after ""))
+  "シェルの出力 CHUNKS を順に処理したあとの、バッファの内容と属性のリストを返す。BEFORE は
+前からある内容、AFTER は入力中の文字。"
+  (with-temp-buffer
+    (let ((marker (make-marker))
+	  (output (ed::make-tramp-shell-output)))
+      (insert before)
+      (set-marker marker)
+      (insert after)
+      (with-fake-functions ((get-buffer-colors (&optional buffer) (vector 0 background)))
+	(dolist (chunk chunks)
+	  (ed::tramp-shell-filter (selected-buffer) marker output
+				  (substitute-string chunk "!" (string (code-char 27))))))
+      (list (buffer-substring (point-min) (point-max))
+	    (mapcar #'(lambda (x) (append (subseq x 0 2) (cdddr x)))
+		    (list-text-attributes))
+	    (marker-point marker)
+	    (point)))))
+
+(defun tramp-tests--shell-colors (params &rest args)
+  "ESC [ PARAMS m のあとの文字の属性を返す。"
+  (cddr (first (second (apply #'tramp-tests--shell-output
+			      (list (format nil "![~Amx" params)) args)))))
+
+(deftest tramp-shell-output-colors ()
+  "プロンプトの色の制御文字を、文字の属性にする"
+  (tramp-tests--shell-output '("![32mme@h % ![00m"))
+  => ("me@h % " ((0 7 :foreground 10)) 7 7))
+
+(deftest tramp-shell-output-without-colors ()
+  "*tramp-shell-use-colors* が nil なら、制御文字を取り除くだけで、色は付けない"
+  (let ((ed::*tramp-shell-use-colors* nil))
+    (declare (special ed::*tramp-shell-use-colors*))
+    (tramp-tests--shell-output '("![1;32mme@h % ![00m")))
+  => ("me@h % " nil 7 7))
+
+(deftest tramp-shell-output-plain ()
+  "制御文字のない出力は、そのまま入れる"
+  (tramp-tests--shell-output '("a\nb" "日本語\n"))
+  => ("a\nb日本語\n" nil 7 7))
+
+(deftest tramp-shell-output-split-sequences ()
+  "どこで切れて届いても、結果は同じ"
+  (let ((text "a![1;31mb![0mc!]0;title!\\d!(Be"))
+    (let ((results nil))
+      (dotimes (i (1+ (length text)))
+	(pushnew (tramp-tests--shell-output (list (substring text 0 i) (substring text i)))
+		 results :test #'equal))
+      (pushnew (tramp-tests--shell-output (map 'list #'string text)) results :test #'equal)
+      results))
+  => (("abcde" ((1 2 :foreground 9 :bold t)) 5 5)))
+
+(deftest tramp-shell-output-removes-other-sequences ()
+  "色以外のエスケープシーケンスは取り除く。続きの文字や次の行は消さない"
+  (mapcar #'(lambda (x) (first (tramp-tests--shell-output (list x))))
+	  (list "a![Kb![2Jc![?2004hd![>4;1me![10;20Hf"
+		(format nil "a!]0;title~Ab" (code-char 7))
+		(format nil "a~Ab~Ac" (code-char 14) (code-char 15))
+		"a!=b!>c!7d"
+		"a!]0;title\nb"
+		"a![3\nb"
+		"a!日本"))
+  => ("abcdef" "ab" "abc" "abcd" "a\nb" "a\nb" "a日本"))
+
+(deftest tramp-shell-output-unterminated ()
+  "終わりのないシーケンスは、長くなったら捨てて、そのあとの出力は表示する"
+  (first (tramp-tests--shell-output
+	  (list "a!]0;" (make-sequence 'string 5000 :initial-element #\x) "b")))
+  => "ab")
+
+(deftest tramp-shell-output-styles ()
+  "太字、下線、取り消し線、反転と、それを元に戻すもの"
+  (mapcar #'tramp-tests--shell-colors
+	  '("1" "4" "4:0" "4:3" "9" "1;22" "4;24" "9;29" "31;39" "41;49" "31;;" "7" "7;27" "31;7"
+	    "31;42"))
+  => ((:bold t) (:underline t) nil (:underline t) (:strike-out t) nil nil nil nil nil nil
+      (:foreground 7 :background 8) nil (:foreground 7 :background 9)
+      (:foreground 9 :background 10)))
+
+(deftest tramp-shell-output-extended-colors ()
+  "256 色と RGB は近い色にする。正しくないものは無視して、続きの番号は使う"
+  (mapcar #'tramp-tests--shell-colors
+	  '("38;5;1" "38;5;196" "38;5;208" "48;5;21" "38;2;0;200;0" "38:2::0:200:0" "38:5:4"
+	    "38;5;240" "38;5;4;1" "58;5;1;4" "38;5" "38" "38;5;999" "38;2;1;2" "38;9;1"))
+  => ((:foreground 9) (:foreground 9) (:foreground 11) (:background 12) (:foreground 10)
+      (:foreground 10) (:foreground 12) (:foreground 15) (:foreground 12 :bold t)
+      (:underline t) nil nil nil nil (:bold t)))
+
+(deftest tramp-shell-output-dark-background ()
+  "背景が暗ければ明るい色を使う"
+  (mapcar #'(lambda (x) (tramp-tests--shell-colors x :background 0))
+	  '("30" "31" "34" "37" "90" "94" "97" "7"))
+  => ((:foreground 8) (:foreground 1) (:foreground 4) (:foreground 7) (:foreground 15)
+      (:foreground 4) (:foreground 7) (:foreground 8 :background 7)))
+
+(deftest tramp-shell-output-keeps-input ()
+  "出力は入力中の文字の前に入り、カーソルは入力中の文字のあとに残る"
+  (tramp-tests--shell-output '("![31mx![0m\n" "$ ") :before "old\n" :after "typing")
+  => ("old\nx\n$ typing" ((4 5 :foreground 9)) 8 14))
+
+(deftest tramp-shell-output-other-buffer ()
+  "ほかのバッファを選んでいても、シェルのバッファに入る"
+  (let ((buffer (create-new-buffer " *tramp-tests-shell*"))
+	(marker nil))
+    (unwind-protect
+	(progn
+	  (save-excursion
+	    (set-buffer buffer)
+	    (setq marker (make-marker))
+	    (set-marker marker))
+	  (with-temp-buffer
+	    (insert "mine")
+	    (ed::tramp-shell-filter buffer marker (ed::make-tramp-shell-output) "out")
+	    (list (buffer-substring (point-min) (point-max))
+		  (point)
+		  (save-excursion
+		    (set-buffer buffer)
+		    (buffer-substring (point-min) (point-max))))))
+      (delete-buffer buffer)))
+  => ("mine" 4 "out"))
 
 (deftest tramp-shell-of-remote-buffer ()
   "リモートのファイルのバッファでは、そのディレクトリでリモートのシェルを開く"
@@ -2005,6 +2129,7 @@ FILES と RESULT はファイラーの戻り値。"
   (let ((names nil))
     (require "tramp-filer")
     (require "tramp-grep")
+    (require "tramp-shell")
     (require "terminal")
     (do-external-symbols (sym "editor")
       (when (string-match "^\\*?\\(open-terminal\\|tramp-\\)" (symbol-name sym))
